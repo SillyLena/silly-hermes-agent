@@ -1810,6 +1810,8 @@ class HindsightMemoryProvider(MemoryProvider):
             metadata["source"] = self._retain_source
         if self._session_id:
             metadata["session_id"] = self._session_id
+        if self._parent_session_id:
+            metadata["parent_session_id"] = self._parent_session_id
         if self._platform:
             metadata["platform"] = self._platform
         if self._user_id:
@@ -1907,10 +1909,13 @@ class HindsightMemoryProvider(MemoryProvider):
         content = "[" + ",".join(turns_to_retain) + "]"
 
         lineage_tags: list[str] = []
-        if self._session_id:
-            lineage_tags.append(f"session:{self._session_id}")
-        if self._parent_session_id:
-            lineage_tags.append(f"parent:{self._parent_session_id}")
+        # Session lineage is preserved in metadata as session_id and parent_session_id.
+        # To avoid polluting the filterable tags with day-scoped session identifiers,
+        # we omit the `session:<...>` and `parent:<...>` tags from the filterable `tags` list.
+        # if self._session_id:
+        #     lineage_tags.append(f"session:{self._session_id}")
+        # if self._parent_session_id:
+        #     lineage_tags.append(f"parent:{self._parent_session_id}")
 
         # Snapshot the state needed for the retain. The writer may run after
         # _session_turns / _turn_index are mutated by a later sync_turn().
@@ -2093,10 +2098,13 @@ class HindsightMemoryProvider(MemoryProvider):
                 turn_index=old_turn_index,
             )
             old_lineage_tags: list[str] = []
-            if old_session_id:
-                old_lineage_tags.append(f"session:{old_session_id}")
-            if old_parent_session_id:
-                old_lineage_tags.append(f"parent:{old_parent_session_id}")
+            # Session lineage is preserved in metadata as session_id and parent_session_id.
+            # To avoid polluting the filterable tags with day-scoped session identifiers,
+            # we omit the `session:<...>` and `parent:<...>` tags from the filterable `tags` list.
+            # if old_session_id:
+            #     old_lineage_tags.append(f"session:{old_session_id}")
+            # if old_parent_session_id:
+            #     old_lineage_tags.append(f"parent:{old_parent_session_id}")
             old_content = "[" + ",".join(old_turns) + "]"
             # Resolve doc_id + update_mode against the OLD session BEFORE
             # we rotate _session_id, so the flush lands in the old
